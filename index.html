@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>信息论 · 可视化讲解</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e1e4ed;
+    --muted: #888c9e;
+    --accent: #60a5fa;
+    --accent2: #f59e0b;
+    --accent3: #34d399;
+    --accent4: #f472b6;
+    --red: #f87171;
+    --radius: 12px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg); color: var(--text);
+    line-height: 1.7; padding: 40px 20px;
+    max-width: 960px; margin: 0 auto;
+  }
+  h1 {
+    font-size: 2em; margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .subtitle { color: var(--muted); font-size: 1em; margin-bottom: 40px; }
+
+  .concept {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 32px; margin-bottom: 28px;
+  }
+  .concept h2 { font-size: 1.5em; margin-bottom: 4px; color: var(--accent); }
+  .concept .tagline { color: var(--muted); font-size: 0.9em; margin-bottom: 20px; }
+
+  .analogy {
+    background: rgba(96,165,250,0.06); border-left: 3px solid var(--accent);
+    padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 20px;
+    font-size: 0.95em;
+  }
+  .analogy strong { color: var(--accent2); }
+
+  .viz { text-align: center; margin: 20px 0; }
+  .viz svg { max-width: 100%; }
+
+  .insight {
+    background: rgba(52,211,153,0.06); border-left: 3px solid var(--accent3);
+    padding: 14px 18px; border-radius: 0 8px 8px 0; margin-top: 16px;
+    font-size: 0.95em;
+  }
+
+  .simple-explanation {
+    font-size: 0.95em; color: var(--text); margin-top: 12px;
+  }
+  .simple-explanation strong { color: var(--accent4); }
+
+  .concept-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 12px;
+  }
+  .concept-num {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1.1em; flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 16px 10px; }
+    .concept { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>📚 信息论 · 6 个核心概念</h1>
+<p class="subtitle">每个概念配一个生活类比 + 一张图 + 一句人话。先看图，再看字。</p>
+
+<!-- ==================== 1. 熵 ==================== -->
+<div class="concept">
+  <div class="concept-header">
+    <div class="concept-num">1</div>
+    <div><h2>熵 Entropy</h2><div class="tagline">一件事的"惊讶程度"有多大</div></div>
+  </div>
+
+  <div class="analogy">
+    <strong>🎲 类比：</strong>你每天早上看天气预报。如果北京全年 365 天都晴，你看预报不会有任何"新信息"——熵 = 0。但如果天气预报说"明天可能是晴/雨/雪/冰雹，概率各 25%"，你会觉得信息量很大——熵就高。
+  </div>
+
+  <div class="viz">
+    <svg viewBox="0 0 800 260" width="800" height="260">
+      <!-- Title -->
+      <text x="400" y="28" text-anchor="middle" fill="#888c9e" font-size="14">熵越低 = 越确定 · 熵越高 = 越不确定</text>
+
+      <!-- Left: Low Entropy (biased coin, 90% heads) -->
+      <rect x="40" y="50" width="340" height="190" rx="10" fill="none" stroke="#2a2d3a" stroke-width="1"/>
+      <text x="210" y="80" text-anchor="middle" fill="#34d399" font-size="14" font-weight="600">低熵：不公平硬币 (90%正面)</text>
+      <rect x="90" y="100" width="210" height="28" rx="4" fill="#1e293b"/>
+      <rect x="90" y="100" width="189" height="28" rx="4" fill="#34d399" opacity="0.7"/>
+      <text x="195" y="119" text-anchor="middle" fill="#fff" font-size="12">正面 90%</text>
+      <rect x="90" y="134" width="210" height="28" rx="4" fill="#1e293b"/>
+      <rect x="90" y="134" width="21" height="28" rx="4" fill="#f87171" opacity="0.7"/>
+      <text x="195" y="153" text-anchor="middle" fill="#888c9e" font-size="12">反面 10%</text>
+      <text x="210" y="185" text-anchor="middle" fill="#34d399" font-size="18" font-weight="700">H ≈ 0.47 bit</text>
+      <text x="210" y="210" text-anchor="middle" fill="#888c9e" font-size="11">几乎可以猜到结果，没什么"惊讶"</text>
+
+      <!-- Right: High Entropy (fair coin, 50/50) -->
+      <rect x="420" y="50" width="340" height="190" rx="10" fill="none" stroke="#2a2d3a" stroke-width="1"/>
+      <text x="590" y="80" text-anchor="middle" fill="#f59e0b" font-size="14" font-weight="600">高熵：公平硬币 (50%/50%)</text>
+      <rect x="470" y="100" width="210" height="28" rx="4" fill="#1e293b"/>
+      <rect x="470" y="100" width="105" height="28" rx="4" fill="#f59e0b" opacity="0.7"/>
+      <text x="575" y="119" text-anchor="middle" fill="#fff" font-size="12">正面 50%</text>
+      <rect x="470" y="134" width="210" height="28" rx="4" fill="#1e293b"/>
+      <rect x="470" y="134" width="105" height="28" rx="4" fill="#f59e0b" opacity="0.7"/>
+      <text x="575" y="153" text-anchor="middle" fill="#fff" font-size="12">反面 50%</text>
+      <text x="590" y="185" text-anchor="middle" fill="#f59e0b" font-size="18" font-weight="700">H = 1.00 bit</text>
+      <text x="590" y="210" text-anchor="middle" fill="#888c9e" font-size="11">完全无法预测，每次都有 1bit 的"惊讶"</text>
+    </svg>
+  </div>
+
+  <div class="simple-explanation">
+    <strong>💡 一句话：</strong>熵衡量的是"不确定性的总量"。如果你已经知道答案（概率=100%），熵=0。如果完全随机（每种可能等概率），熵最大。
+  </div>
+  <div class="insight">
+    <strong>🔗 Agent 应用：</strong>你每次问 LLM 一个问题，它的输出本质上是从一个概率分布中采样。熵高的回答 = 模型自己也很不确定，可能胡说八道。熵低的回答 = 模型很自信。
+  </div>
+</div>
+
+<!-- ==================== 2. 互信息 ==================== -->
+<div class="concept">
+  <div class="concept-header">
+    <div class="concept-num">2</div>
+    <div><h2>互信息 Mutual Information</h2><div class="tagline">知道 A，能减少 B 的多少不确定性</div></div>
+  </div>
+
+  <div class="analogy">
+    <strong>🔍 类比：</strong>你想知道"今天要不要带伞"（B）。如果你先看了"天气预报说今天有雨"（A），你对 B 的不确定性就大大减少了。互信息衡量的就是"A 能告诉你多少关于 B 的信息"。
+  </div>
+
+  <div class="viz">
+    <svg viewBox="0 0 800 240" width="800" height="240">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Venn diagram: two overlapping circles -->
+      <text x="400" y="24" text-anchor="middle" fill="#888c9e" font-size="14">互信息 = 两个变量共享的信息（重叠区域）</text>
+
+      <!-- Left circle: H(X) -->
+      <circle cx="310" cy="120" r="90" fill="#60a5fa" opacity="0.2" stroke="#60a5fa" stroke-width="2"/>
+      <text x="270" y="70" fill="#60a5fa" font-size="13" font-weight="600">H(X)</text>
+      <text x="230" y="90" fill="#888c9e" font-size="10">X 的总信息量</text>
+
+      <!-- Right circle: H(Y) -->
+      <circle cx="490" cy="120" r="90" fill="#34d399" opacity="0.2" stroke="#34d399" stroke-width="2"/>
+      <text x="510" y="70" fill="#34d399" font-size="13" font-weight="600">H(Y)</text>
+      <text x="530" y="90" fill="#888c9e" font-size="10">Y 的总信息量</text>
+
+      <!-- Overlap: I(X;Y) -->
+      <text x="400" y="115" text-anchor="middle" fill="#f59e0b" font-size="15" font-weight="700">I(X;Y)</text>
+      <text x="400" y="135" text-anchor="middle" fill="#888c9e" font-size="10">共享信息</text>
+
+      <!-- H(X|Y) label -->
+      <text x="230" y="160" fill="#60a5fa" font-size="11">H(X|Y)</text>
+      <text x="185" y="175" fill="#888c9e" font-size="9">知道Y后X剩余的</text>
+      <!-- H(Y|X) label -->
+      <text x="550" y="160" fill="#34d399" font-size="11">H(Y|X)</text>
+      <text x="560" y="175" fill="#888c9e" font-size="9">知道X后Y剩余的</text>
+
+      <!-- Bottom formula -->
+      <text x="400" y="225" text-anchor="middle" fill="#e1e4ed" font-size="13">
+        I(X;Y) = H(X) − H(X|Y) = H(Y) − H(Y|X)
+      </text>
+    </svg>
+  </div>
+
+  <div class="simple-explanation">
+    <strong>💡 一句话：</strong>如果两个变量完全独立（比如"今天星期几"和"比特币价格"），互信息=0。如果一个变量完全决定另一个（比如"水的沸点"和"海拔"），互信息就等于那个变量的全部熵。
+  </div>
+  <div class="insight">
+    <strong>🔗 Agent 应用：</strong>做 RAG 检索时，你希望 <code>I(Query; Retrieved_Doc)</code> 尽可能大——检索出来的文档和你的问题高度相关，而不是一堆废话。
+  </div>
+</div>
+
+<!-- ==================== 3. 信道容量 ==================== -->
+<div class="concept">
+  <div class="concept-header">
+    <div class="concept-num">3</div>
+    <div><h2>信道容量 Channel Capacity</h2><div class="tagline">一条管道最多能通过多少"有效"信息</div></div>
+  </div>
+
+  <div class="analogy">
+    <strong>📡 类比：</strong>你在嘈杂的酒吧里和朋友聊天。酒吧越吵（噪声越大），你越需要大声喊、放慢语速（降低速率），才能让对方听清。信道容量就是你在这间酒吧里 <em>最多能以多快的速度传递信息，还能保证对方听懂</em>。
+  </div>
+
+  <div class="viz">
+    <svg viewBox="0 0 800 200" width="800" height="200">
+      <!-- Sender -->
+      <rect x="30" y="40" width="100" height="120" rx="8" fill="#1a1d27" stroke="#60a5fa" stroke-width="2"/>
+      <text x="80" y="90" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="600">发送者</text>
+      <text x="80" y="110" text-anchor="middle" fill="#888c9e" font-size="10">信息源 X</text>
+      <text x="80" y="130" text-anchor="middle" fill="#888c9e" font-size="10">速率 R</text>
+
+      <!-- Channel (pipe) with noise -->
+      <rect x="160" y="55" width="380" height="90" rx="6" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="8,3"/>
+      <text x="350" y="75" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="600">信道（有噪声！）</text>
+      <text x="350" y="97" text-anchor="middle" fill="#888c9e" font-size="11">容量 C = max I(X;Y)</text>
+
+      <!-- Noise bursts -->
+      <circle cx="250" cy="68" r="4" fill="#f87171" opacity="0.5"/>
+      <circle cx="310" cy="55" r="3" fill="#f87171" opacity="0.4"/>
+      <circle cx="380" cy="72" r="5" fill="#f87171" opacity="0.5"/>
+      <circle cx="440" cy="58" r="3" fill="#f87171" opacity="0.3"/>
+      <circle cx="480" cy="78" r="4" fill="#f87171" opacity="0.4"/>
+
+      <!-- Receiver -->
+      <rect x="580" y="40" width="100" height="120" rx="8" fill="#1a1d27" stroke="#34d399" stroke-width="2"/>
+      <text x="630" y="90" text-anchor="middle" fill="#34d399" font-size="13" font-weight="600">接收者</text>
+      <text x="630" y="110" text-anchor="middle" fill="#888c9e" font-size="10">收到 Y</text>
+      <text x="630" y="130" text-anchor="middle" fill="#888c9e" font-size="10">可能有错</text>
+
+      <!-- Key insight -->
+      <text x="400" y="175" text-anchor="middle" fill="#e1e4ed" font-size="14">
+        香农第二定理：只要 R &lt; C，就<text fill="#34d399">一定能</text>通过编码实现几乎无误传输
+      </text>
+    </svg>
+  </div>
+
+  <div class="simple-explanation">
+    <strong>💡 一句话：</strong>信道容量是客观存在的上限。任何信道的容量是固定的（由带宽和噪声决定），你不能超过它，但可以通过巧妙的编码无限接近它。
+  </div>
+  <div class="insight">
+    <strong>🔗 Agent 应用：</strong>你的 LLM 上下文窗口就是信道！token 限制就是容量 C。你塞进去的信息（prompt + 上下文）超过了 C，模型就会"听不清"——遗忘、幻觉、答非所问。好的 prompt 工程本质上是信道编码。
+  </div>
+</div>
+
+<!-- ==================== 4. 率失真 ==================== -->
+<div class="concept">
+  <div class="concept-header">
+    <div class="concept-num">4</div>
+    <div><h2>率失真 Rate-Distortion</h2><div class="tagline">你愿意牺牲多少精度，来换取多大压缩</div></div>
+  </div>
+
+  <div class="analogy">
+    <strong>📸 类比：</strong>你用手机拍了一张照片。原图（RAW）500MB，你不可能发朋友圈。于是你压缩成 JPEG——1MB。牺牲了细微的纹理细节（失真），换来了 500 倍的体积缩减（速率降低）。率失真理论告诉你：达到某个画质，<em>最少需要多少比特</em>。
+  </div>
+
+  <div class="viz">
+    <svg viewBox="0 0 800 240" width="800" height="240">
+      <text x="400" y="24" text-anchor="middle" fill="#888c9e" font-size="14">R(D)：给你多大的失真容忍度 D，最少需要多少比特 R</text>
+
+      <!-- Axes -->
+      <line x1="60" y1="200" x2="760" y2="200" stroke="#2a2d3a" stroke-width="2"/>
+      <line x1="60" y1="200" x2="60" y2="30" stroke="#2a2d3a" stroke-width="2"/>
+      <text x="400" y="228" text-anchor="middle" fill="#888c9e" font-size="11">允许的失真 D ↑ (越大越模糊)</text>
+      <text x="40" y="115" fill="#888c9e" font-size="11" transform="rotate(-90, 40, 115)">所需比特数 R ↑</text>
+
+      <!-- Curve: R(D) -->
+      <path d="M 60,40 Q 150,45 280,80 Q 420,140 600,185 Q 680,195 740,198" fill="none" stroke="#60a5fa" stroke-width="3"/>
+
+      <!-- Annotations -->
+      <!-- High fidelity point -->
+      <circle cx="130" cy="55" r="6" fill="#34d399"/>
+      <line x1="130" y1="55" x2="130" y2="200" stroke="#34d399" stroke-width="1" stroke-dasharray="3,3"/>
+      <text x="130" y="45" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600">RAW 原图</text>
+
+      <!-- Moderate point -->
+      <circle cx="350" cy="115" r="6" fill="#f59e0b"/>
+      <line x1="350" y1="115" x2="350" y2="200" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,3"/>
+      <text x="350" y="105" text-anchor="middle" fill="#f59e0b" font-size="11" font-weight="600">JPEG 高质量</text>
+
+      <!-- Low rate point -->
+      <circle cx="620" cy="175" r="6" fill="#f87171"/>
+      <line x1="620" y1="175" x2="620" y2="200" stroke="#f87171" stroke-width="1" stroke-dasharray="3,3"/>
+      <text x="620" y="165" text-anchor="middle" fill="#f87171" font-size="11" font-weight="600">JPEG 低质量</text>
+
+      <!-- Insight text -->
+      <rect x="500" y="35" width="270" height="50" rx="6" fill="rgba(52,211,153,0.08)"/>
+      <text x="635" y="55" text-anchor="middle" fill="#34d399" font-size="12">R(D) 是最优边界</text>
+      <text x="635" y="72" text-anchor="middle" fill="#888c9e" font-size="10">你不能同时做到低失真 + 低比特</text>
+    </svg>
+  </div>
+
+  <div class="simple-explanation">
+    <strong>💡 一句话：</strong>率失真是压缩的物理学——给定失真预算，有绝对的最低比特下限。你不可以既要质量完美、又要文件极小。
+  </div>
+  <div class="insight">
+    <strong>🔗 Agent 应用：</strong>你决定给 LLM 发多少上下文（chunk 多大），就是一个率失真决策。chunk 太小 = 高失真（丢失上下文），chunk 太大 = 浪费 token（高码率）。最优解是找到一个 D 和 R 的平衡点。
+  </div>
+</div>
+
+<!-- ==================== 5. 信息瓶颈 ==================== -->
+<div class="concept">
+  <div class="concept-header">
+    <div class="concept-num">5</div>
+    <div><h2>信息瓶颈 Information Bottleneck</h2><div class="tagline">"压缩"就是"理解"的数学形式</div></div>
+  </div>
+
+  <div class="analogy">
+    <strong>🧠 类比：</strong>你读了 50 页的学术论文（输入 X）。然后你给同事写了一段 3 句话的摘要（压缩表示 Z），同事靠这段摘要就能判断论文是否值得读（任务 Y）。你写摘要的过程就是信息瓶颈——你丢弃了 X 的 99% 细节，但保留了与"判断论文价值"相关的核心信息。
+  </div>
+
+  <div class="viz">
+    <svg viewBox="0 0 800 230" width="800" height="230">
+      <!-- Funnel -->
+      <!-- Input X: big blob -->
+      <ellipse cx="130" cy="100" rx="80" ry="70" fill="#60a5fa" opacity="0.15" stroke="#60a5fa" stroke-width="2"/>
+      <text x="130" y="45" text-anchor="middle" fill="#60a5fa" font-size="14" font-weight="700">输入 X</text>
+      <text x="130" y="65" text-anchor="middle" fill="#888c9e" font-size="10">海量原始数据</text>
+      <text x="130" y="82" text-anchor="middle" fill="#888c9e" font-size="10">熵很高</text>
+      <text x="130" y="100" text-anchor="middle" fill="#888c9e" font-size="9">1000 张猫图</text>
+      <text x="130" y="115" text-anchor="middle" fill="#888c9e" font-size="9">每张百万像素</text>
+
+      <!-- Arrow -->
+      <text x="260" y="70" fill="#f59e0b" font-size="28">→</text>
+      <text x="230" y="55" fill="#f59e0b" font-size="10">压缩</text>
+
+      <!-- Bottleneck Z: narrow -->
+      <line x1="330" y1="40" x2="330" y2="160" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="350" y1="40" x2="350" y2="160" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="320" y1="30" x2="360" y2="30" stroke="#f59e0b" stroke-width="2"/>
+      <line x1="320" y1="170" x2="360" y2="170" stroke="#f59e0b" stroke-width="2"/>
+      <text x="340" y="75" text-anchor="middle" fill="#f59e0b" font-size="13" font-weight="700">瓶颈 Z</text>
+      <text x="340" y="95" text-anchor="middle" fill="#888c9e" font-size="10">压缩</text>
+      <text x="340" y="110" text-anchor="middle" fill="#888c9e" font-size="10">表示</text>
+      <text x="340" y="128" text-anchor="middle" fill="#888c9e" font-size="9">"猫"</text>
+      <text x="340" y="143" text-anchor="middle" fill="#888c9e" font-size="9">这个概念</text>
+
+      <!-- Arrow -->
+      <text x="420" y="70" fill="#34d399" font-size="28">→</text>
+      <text x="400" y="55" fill="#34d399" font-size="10">预测</text>
+
+      <!-- Output Y -->
+      <ellipse cx="570" cy="100" rx="80" ry="70" fill="#34d399" opacity="0.15" stroke="#34d399" stroke-width="2"/>
+      <text x="570" y="45" text-anchor="middle" fill="#34d399" font-size="14" font-weight="700">输出 Y</text>
+      <text x="570" y="65" text-anchor="middle" fill="#888c9e" font-size="10">任务目标</text>
+      <text x="570" y="82" text-anchor="middle" fill="#888c9e" font-size="10">"这是猫吗？"</text>
+      <text x="570" y="100" text-anchor="middle" fill="#888c9e" font-size="9">yes / no</text>
+
+      <!-- Trade-off formula -->
+      <text x="400" y="215" text-anchor="middle" fill="#e1e4ed" font-size="13">
+        min <tspan fill="#60a5fa">I(Z;X)</tspan> 同时 max <tspan fill="#34d399">I(Z;Y)</tspan> — 压缩冗余，保留本质
+      </text>
+    </svg>
+  </div>
+
+  <div class="simple-explanation">
+    <strong>💡 一句话：</strong>信息瓶颈说：好的中间表示 Z，应该像一个"最佳摘要"——用最少的词（最小化与原文的互信息），传达最核心的意思（最大化与任务目标的互信息）。
+  </div>
+  <div class="insight">
+    <strong>🔗 Agent 应用：</strong>这就是为什么深度神经网络有效！每一层都在"信息瓶颈"：ResNet 扔掉了像素级噪声（背景颜色），保留了对分类有用的特征（猫耳形状）。你的 multi-agent 系统中，Agent A 给 Agent B 的消息也应该是 Z——精简但保真。
+  </div>
+</div>
+
+<!-- ==================== 6. KL 散度 ==================== -->
+<div class="concept">
+  <div class="concept-header">
+    <div class="concept-num">6</div>
+    <div><h2>KL 散度 KL Divergence</h2><div class="tagline">用一个分布去近似另一个，会"浪费"多少比特</div></div>
+  </div>
+
+  <div class="analogy">
+    <strong>🎯 类比：</strong>你是一个气象局预报员。真实的天气分布 P 是"明天 80% 晴，20% 雨"。但你偷懒，总是预报 Q="明天 100% 晴"。当真的下雨时，你毫无准备——你用 Q 来"编码"真实世界 P，浪费了大量代价。KL 散度衡量的就是这个"浪费"。
+  </div>
+
+  <div class="viz">
+    <svg viewBox="0 0 800 240" width="800" height="240">
+      <text x="400" y="24" text-anchor="middle" fill="#888c9e" font-size="14">
+        真实分布 P  vs  你的近似 Q —— 阴影 = KL(P||Q) 的"浪费"
+      </text>
+
+      <!-- P: truth distribution (bimodal-ish) -->
+      <path d="M 80,180 Q 110,180 140,100 Q 170,40 200,60 Q 230,80 260,140 Q 290,200 320,180" fill="none" stroke="#60a5fa" stroke-width="3"/>
+      <text x="200" y="55" text-anchor="middle" fill="#60a5fa" font-size="13" font-weight="700">P（真实）</text>
+
+      <!-- Q: your approximation (single peak, same mean?) -->
+      <path d="M 80,180 Q 110,180 140,50 Q 170,20 220,30 Q 260,40 290,140 Q 320,180 320,180" fill="none" stroke="#f87171" stroke-width="3" stroke-dasharray="6,4"/>
+      <text x="180" y="25" text-anchor="middle" fill="#f87171" font-size="13" font-weight="700">Q（你的估计）</text>
+
+      <!-- KLD formula -->
+      <rect x="360" y="200" width="400" height="30" rx="6" fill="rgba(96,165,250,0.06)"/>
+      <text x="560" y="220" text-anchor="middle" fill="#e1e4ed" font-size="12">
+        KL(P||Q) = Σ P(x) · log(P(x)/Q(x)) — 用 Q 代替 P 时浪费的额外比特
+      </text>
+
+      <!-- Asymmetry note -->
+      <text x="400" y="170" fill="#f59e0b" font-size="12" font-weight="600">⚠ KL 散度不对称！</text>
+      <text x="400" y="188" fill="#888c9e" font-size="11">KL(P||Q) ≠ KL(Q||P)，它不是真正的"距离"</text>
+    </svg>
+  </div>
+
+  <div class="simple-explanation">
+    <strong>💡 一句话：</strong>KL 散度告诉你"如果用你的错误模型 Q 来理解真实世界 P，你会多付出多少代价"。值越小，你的模型越准。但注意它不是对称的——"用晴天预报雨天的代价"和"用雨天预报晴天的代价"不一样。
+  </div>
+  <div class="insight">
+    <strong>🔗 Agent 应用：</strong>训练 LLM 的本质就是最小化 KL(P||Q)，其中 P 是训练数据的真实 token 分布，Q 是模型预测的分布。强化学习中的 PPO 算法约束新旧策略的 KL 散度，防止模型"学疯了"。Agent 安全决策：当新信息让信念的 KL 散度变化太大时，暂停自动执行，请求人类确认。
+  </div>
+</div>
+
+<!-- Footer -->
+<div style="text-align:center; color:var(--muted); font-size:0.85em; margin-top:40px; padding:20px;">
+  <p>💬 看完有不懂的随时问，搞懂了就说"总结本次学习"记录进度。</p>
+</div>
+
+</body>
+</html>
